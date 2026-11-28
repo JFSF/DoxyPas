@@ -50,16 +50,16 @@ mantido alto. Isto **não é** uma garantia de aceitação.
 | 5 | ✅ **Feito.** Usa `%BDS%` se já estiver definido (linha de comandos do RAD Studio), senão `DELPHI_VER` (omissão `37.0`). | — | — |
 | 6 | ✅ **Feito:** 0 avisos (restam 38 dicas, de variáveis por usar). O `SimpleParser.Lexer.pas` do DelphiAST foi tocado (`TCharacter` → `TCharHelper`) e está registado em `third_party/DelphiAST/PATCHES.md`. | — | — |
 | 7 | 🔶 **Preparado.** `.github/workflows/build.yml` e `release.yml`, `docs/CI.md`. O GitHub não tem Delphi: os passos de compilação precisam de um *runner* próprio com o RAD Studio 13 (etiqueta `delphi13`) que **ainda tem de ser registado por si**. A verificação das ligações da documentação corre já nos *runners* do GitHub. | Você | pequeno |
-| 8 | 🔶 **Preparado.** Versão 1.0.0, `CHANGELOG.md` e um rascunho (*draft*) de release `v1.0.0` com o zip. Para publicar: `gh release edit v1.0.0 --draft=false` (cria a etiqueta). | Você | pequeno |
+| 8 | ✅ **Feito.** Releases `v1.0.0` e `v1.0.1` publicadas no GitHub, com o zip (`DoxyPas-1.0.1.zip` é a versão a submeter). | — | — |
 | 9 | ⏳ Sem assinatura por agora (decisão sua). Os `.exe` ficam sem assinar; antivírus/SmartScreen podem avisar. | Você | depende |
 | 10 | Testar a instalação numa máquina limpa (sem Delphi, sem Graphviz) e com o Delphi 13 em Windows 11. | Você | pequeno |
-| 11 | ✅ **Feito:** versão 1.0.0. | — | — |
+| 11 | ✅ **Feito:** versão 1.0.1. | — | — |
 | 12 | Preencher o formulário (rascunho em §4). | Você | pequeno |
 
 **Decisão tomada (2026-10-23):** submeter como ferramenta autónoma (opção (a) do §2.1); a integração no IDE fica para uma versão posterior.
 
 Já feito nesta preparação: documentação em inglês e português com imagens (`docs/`), `README.pt.md`,
-`THIRD_PARTY_NOTICES.md`, o script do pacote `tools/release/make_zip.ps1` (gera `build/release/DoxyPas-1.0.0.zip`, 8,7 MB: executáveis
+`THIRD_PARTY_NOTICES.md`, o script do pacote `tools/release/make_zip.ps1` (gera `build/release/DoxyPas-1.0.1.zip`, 8,7 MB: executáveis
 Win32/Win64 da CLI e da GUI, licenças e documentação) e esta análise. Verificado: `build.bat` compila Win32, Win64, Linux64 e a GUI
 sem erros; `build.bat test` — 111 testes, 0 falhas.
 

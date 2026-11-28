@@ -510,11 +510,11 @@ begin
   T := TokAt(NameNode);
   if (AKind = ekField) and FieldIsClassMember(T) then
     Include(E.Flags, efClassMember);
-  Stop := FSrc.ScanTo(T, ':;=', [], False);
+  Stop := FSrc.ScanTo(T, ':;=)', [], False); // ')' closes a variant part of a record
   if FSrc.IsSymbol(Stop, ':') then
   begin
     TypeStart := FSrc.NextCode(Stop);
-    TypeEnd := FSrc.ScanTo(TypeStart, ';=', ['deprecated', 'platform', 'experimental', 'library', 'absolute'], True);
+    TypeEnd := FSrc.ScanTo(TypeStart, ';=)', ['deprecated', 'platform', 'experimental', 'library', 'absolute'], True);
     E.TypeText := FSrc.Slice(TypeStart, TypeEnd);
     Stop := TypeEnd;
     if AKind = ekConstant then
@@ -522,12 +522,13 @@ begin
   end;
   if FSrc.IsSymbol(Stop, '=') then
   begin
-    TypeEnd := FSrc.ScanTo(Stop + 1, ';', ['deprecated', 'platform', 'experimental', 'library'], False);
+    TypeEnd := FSrc.ScanTo(Stop + 1, ';)', ['deprecated', 'platform', 'experimental', 'library'], False);
     E.InitText := FSrc.Slice(Stop + 1, TypeEnd);
     Stop := TypeEnd;
   end;
   // skip trailing hint directives up to the ';'
-  Stop := FSrc.ScanTo(Stop, ';', [], False);
+  if not FSrc.IsSymbol(Stop, ')') then
+    Stop := FSrc.ScanTo(Stop, ';', [], False);
   SetEnd(E, Stop);
   AParent.Add(E);
 end;
@@ -702,7 +703,8 @@ begin
   begin
     case N.Typ of
       ntType:
-        AEntry.WriteBases.Add(BaseText(N));
+        if AEntry.ClassKind <> ckRecord then // in a record it is the tag type of a variant part, not an ancestor
+          AEntry.WriteBases.Add(BaseText(N));
       ntHelper:
         if N.FindNode(ntType) <> nil then
           AEntry.HelperFor := N.FindNode(ntType).GetAttribute(anName);
@@ -779,7 +781,7 @@ begin
   TypeName := '';
   IsClassLike := False;
   if TypeNode <> nil then
-    TypeName := TypeNode.GetAttribute(anType);
+    TypeName := LowerCase(TypeNode.GetAttribute(anType)); // DelphiAST keeps the token as written (RECORD)
   IsClassLike := (TypeNode <> nil) and ((TypeName = 'class') or (TypeName = 'record') or
     (TypeName = 'interface') or (TypeName = 'dispinterface') or (TypeName = 'object'));
   if (TypeNode <> nil) and (TypeNode.GetAttribute(anName) = 'enum') then

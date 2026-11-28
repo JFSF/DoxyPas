@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.1 — 2026-11-28
+
+Fixes in the Pascal parser. / Correções no parser de Pascal.
+
+* Records declared with upper-case keywords (`RECORD ... END`, `PACKED RECORD`, `RECORD HELPER`) were read as plain type
+  aliases: no members and no member documentation. / Records com palavras-chave em maiúsculas eram lidos como simples
+  aliases, sem membros nem a documentação deles.
+* `object` types now list their fields, methods and ancestor. / Os tipos `object` passam a ter campos, métodos e ancestral.
+* The fields of the variant part of a record (`case ... of`) are listed, and their types are no longer taken as ancestors.
+  / Os campos da parte variante de um record (`case ... of`) passam a ser listados, e os seus tipos já não são tomados
+  como ancestrais.
+
 ## 1.0.0 — 2026-10-23
 
 First release. / Primeira versão.

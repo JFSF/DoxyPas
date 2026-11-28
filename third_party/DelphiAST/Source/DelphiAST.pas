@@ -84,7 +84,9 @@ type
     procedure CaseStatement; override;
     procedure ClassClass; override;
     procedure ClassConstraint; override;
+    procedure AddFieldNodes(Fields: TSyntaxNode);
     procedure ClassField; override;
+    procedure FieldDeclaration; override;
     procedure ClassForward; override;
     procedure ClassFunctionHeading; override;
     procedure ClassHelper; override;
@@ -170,6 +172,7 @@ type
     procedure NilToken; override;
     procedure Number; override;
     procedure ObjectNameOfMethod; override;
+    procedure ObjectType; override;
     procedure OutParameter; override;
     procedure ParameterFormal; override;
     procedure ParameterName; override;
@@ -729,10 +732,35 @@ begin
   inherited;
 end;
 
+procedure TPasSyntaxTreeBuilder.AddFieldNodes(Fields: TSyntaxNode);
+var
+  Field, Temp, TypeInfo, TypeArgs: TSyntaxNode;
+begin
+  TypeInfo := Fields.FindNode(ntType);
+  TypeArgs := Fields.FindNode(ntTypeArgs);
+  for Field in Fields.ChildNodes do
+  begin
+    if Field.Typ <> ntName then
+      Continue;
+
+    Temp := FStack.Push(ntField);
+    try
+      Temp.AssignPositionFrom(Field);
+
+      FStack.AddChild(Field.Clone);
+      TypeInfo := TypeInfo.Clone;
+      if Assigned(TypeArgs) then
+        TypeInfo.AddChild(TypeArgs.Clone);
+      FStack.AddChild(TypeInfo);
+    finally
+      FStack.Pop;
+    end;
+  end;
+end;
+
 procedure TPasSyntaxTreeBuilder.ClassField;
 var
-  Fields, Temp: TSyntaxNode;
-  Field, TypeInfo, TypeArgs: TSyntaxNode;
+  Fields: TSyntaxNode;
 begin
   Fields := TSyntaxNode.Create(ntFields);
   try
@@ -742,27 +770,26 @@ begin
     finally
       FStack.Pop;
     end;
+    AddFieldNodes(Fields);
+  finally
+    Fields.Free;
+  end;
+end;
 
-    TypeInfo := Fields.FindNode(ntType);
-    TypeArgs := Fields.FindNode(ntTypeArgs);
-    for Field in Fields.ChildNodes do
-    begin
-      if Field.Typ <> ntName then
-        Continue;
-
-      Temp := FStack.Push(ntField);
-      try
-        Temp.AssignPositionFrom(Field);
-
-        FStack.AddChild(Field.Clone);
-        TypeInfo := TypeInfo.Clone;
-        if Assigned(TypeArgs) then
-          TypeInfo.AddChild(TypeArgs.Clone);
-        FStack.AddChild(TypeInfo);
-      finally
-        FStack.Pop;
-      end;
+// DoxyPas: the fields of a variant part (record ... case ... of 0: (A: Integer)) are real fields too.
+procedure TPasSyntaxTreeBuilder.FieldDeclaration;
+var
+  Fields: TSyntaxNode;
+begin
+  Fields := TSyntaxNode.Create(ntFields);
+  try
+    FStack.Push(Fields);
+    try
+      inherited;
+    finally
+      FStack.Pop;
     end;
+    AddFieldNodes(Fields);
   finally
     Fields.Free;
   end;
@@ -1804,6 +1831,17 @@ begin
   Node := FStack.AddValuedChild(ntLiteral, Lexer.Token);
   Node.SetAttribute(anType, AttributeValues[atNumeric]);
   inherited;
+end;
+
+// DoxyPas: "object" types get a type node like class and record (the declaration path bypasses StructuredType).
+procedure TPasSyntaxTreeBuilder.ObjectType;
+begin
+  FStack.Push(ntType).SetAttribute(anType, 'object');
+  try
+    inherited;
+  finally
+    MoveMembersToVisibilityNodes(FStack.Pop);
+  end;
 end;
 
 procedure TPasSyntaxTreeBuilder.ObjectNameOfMethod;

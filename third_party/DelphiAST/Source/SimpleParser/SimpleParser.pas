@@ -4081,7 +4081,7 @@ begin
           ptSemiColon: ObjectTypeEnd;
         else
           begin
-            ObjectMemberList; { Direct descendant }
+            ClassMemberList; { Direct descendant; DoxyPas: shared with class so the builder sees the members }
             Expected(ptEnd);
             ObjectTypeEnd;
           end;
@@ -4089,7 +4089,7 @@ begin
       end;
   else
     begin
-      ObjectMemberList; { Direct descendant }
+      ClassMemberList; { Direct descendant; DoxyPas: shared with class so the builder sees the members }
       Expected(ptEnd);
       ObjectTypeEnd;
     end;

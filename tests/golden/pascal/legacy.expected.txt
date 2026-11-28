@@ -1,0 +1,37 @@
+unit Legacy  @1:1
+  object TBase  @7:3-11:7
+    doc: Base object.
+    [public] field X: Integer  @8:5-8:16
+      doc<: x
+    [public] constructor Init(AX: Integer)  @9:5-9:35
+    [public] procedure Show() {virtual}  @10:5-10:29
+      doc<: shows
+  object TDerived : TBase  @14:3-19:7
+    doc: Derived object.
+    [private] field Y: Integer  @16:5-16:16
+      doc<: y
+    [public] procedure Show() {virtual}  @18:5-18:29
+  object TPackedObj  @22:3-24:7
+    doc: Packed object, upper case.
+    [public] field Z: INTEGER  @23:5-23:16
+      doc<: z
+  type TNotObject = procedure of object  @26:3-26:36
+    doc<: a method pointer, not an object type
+  record TVariant  @29:3-34:7
+    doc: Variant record.
+    [public] field Kind: Byte  @30:5-30:16
+      doc<: kind
+    [public] field I: Integer  @32:11-32:22
+      doc<: as integer
+    [public] field D: Double  @33:11-33:21
+    [public] field E: Integer  @33:22-33:33
+      doc<: as double
+  record TTagged  @37:3-41:7
+    doc: Variant record with a tag field.
+    [public] field A: Integer  @38:5-38:16
+      doc<: a
+    [public] field B: Integer  @40:11-40:22
+      doc<: b
+  constructor TBase.Init(AX: Integer) {impl}  @45:1-45:37
+  procedure TBase.Show() {impl}  @50:1-50:22
+  procedure TDerived.Show() {impl}  @54:1-54:25
